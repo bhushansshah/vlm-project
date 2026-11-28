@@ -31,12 +31,22 @@ LORA_TARGETS = (r".*language_model.*\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)"
 class SFTData(torch.utils.data.Dataset):
     def __init__(self, rows: list[dict], processor, max_len: int):
         self.rows, self.proc, self.max_len = rows, processor, max_len
+        self.too_long: set[int] = set()  # indices skipped for length (logged at the end of training)
 
     def __len__(self) -> int:
         return len(self.rows)
 
     def __getitem__(self, i: int) -> dict:
-        r = self.rows[i]
+        # An example longer than max_len is replaced by the next one that fits. Truncating would cut through
+        # image tokens of a multi-image (agent) prompt, leaving more image patches than image tokens.
+        for k in range(len(self.rows)):
+            out = self._encode(self.rows[(i + k) % len(self.rows)])
+            if out is not None:
+                return out
+            self.too_long.add((i + k) % len(self.rows))
+        raise ValueError(f"no example fits in max_len={self.max_len}")
+
+    def _encode(self, r: dict) -> dict | None:
         if "chat_prompt" in r:  # multi-turn agent step: prompt already rendered (system, tools, earlier turns)
             images = [Image.open(p).convert("RGB") for p in r["images"]]
             prompt = r["chat_prompt"]
@@ -52,8 +62,8 @@ class SFTData(torch.utils.data.Dataset):
         labels = ids.clone()
         labels[:n_prompt] = -100
         mask, mm = enc["attention_mask"][0], enc["mm_token_type_ids"][0]
-        if ids.shape[0] > self.max_len:  # cuts only the target's tail (the prompt is shorter than max_len)
-            ids, labels, mask, mm = (x[: self.max_len] for x in (ids, labels, mask, mm))
+        if ids.shape[0] > self.max_len:
+            return None
         out = {"input_ids": ids, "labels": labels, "attention_mask": mask, "mm_token_type_ids": mm}
         for k in ("pixel_values", "image_grid_thw"):
             out[k] = enc[k]
@@ -108,10 +118,12 @@ def main() -> None:
     trainer = Trainer(model=model, args=targs, train_dataset=SFTData(rows, processor, args.max_len),
                       data_collator=collate)
     trainer.train()
+    print(f"examples skipped for length > {args.max_len}: {len(trainer.train_dataset.too_long)}")
     args.out.mkdir(parents=True, exist_ok=True)
     model.save_pretrained(args.out / "adapter")
     (args.out / "train_args.json").write_text(json.dumps({**vars(args), "data": str(args.data), "out": str(args.out),
-                                                          "n_examples": len(rows), "optimizer_steps": steps}, indent=1))
+                                                          "n_examples": len(rows), "optimizer_steps": steps,
+                                                          "skipped_too_long": len(trainer.train_dataset.too_long)}, indent=1))
     (args.out / "log_history.json").write_text(json.dumps(trainer.state.log_history, indent=1))
     if not args.no_merge:
         merged = model.merge_and_unload()

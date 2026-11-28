@@ -28,6 +28,8 @@ stop() { tmux send-keys -t "$1" C-c 2>/dev/null; for i in $(seq 1 60); do tmux h
 log "waiting for the RL run (rl-v1) to finish"
 while tmux has-session -t rl-v1 2>/dev/null; do sleep 60; done
 
+# FROM=train resumes at step 3 (teacher trajectories and data already built)
+if [ "${FROM:-teacher}" = teacher ]; then
 # 1. teacher trajectories
 serve Qwen/Qwen3.5-27B 0.90 18431 tsv1-serve-27b 64
 log "27B teacher agent on the SFT pool"
@@ -39,6 +41,7 @@ stop tsv1-serve-27b
 python training/make_agent_sft.py --dumps data/agent_dumps/teacher-27b-nothink \
   --run runs/train_v1__teacher-27b-agent-nothink__sft --out data/sft_arms/b1_teacher_agent.jsonl >> "$LOG" 2>&1 || die "make b1"
 log "b1 data: $(python -c "import json;r=json.load(open('data/sft_arms/b1_teacher_agent.report.json'));print(r['conversations'],'conversations,',r['examples'],'examples')")"
+fi
 
 # 3. train
 CUDA_VISIBLE_DEVICES=$GPU $TRAIN_PY training/sft.py --data data/sft_arms/b1_teacher_agent.jsonl --out checkpoints/b1_teacher_agent \

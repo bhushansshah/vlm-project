@@ -195,6 +195,46 @@ closing `<think>`, so the reply has no answer. The letter left in the open think
   generation round, 100 steps, max 256 new tokens (truncated samples masked), LoRA r64, lr 1e-5, KL 0.
 - 16:44: `training/rl_v1.sh grpo gspo` started (≈2–2.5 h per arm + evaluation). Watch: 15–33% of samples hit the
   256-token cap early on.
+
+**RL results, run 1 (finished 19:47; both arms trained with thinking off from the base model, 100 steps;
+p = exact McNemar)**
+
+| Model | TreeBench, tested thinking off (same mode) | TreeBench, tested thinking on (cross-mode) | Dev off / on | Median reply tokens, off / on |
+|---|---|---|---|---|
+| Base 4B | 42.7% | 52.3% | 61.5% / 65.6% | 136 / 2,335 |
+| GRPO | 46.2% (+47/−33, p 0.15) | 50.6% (p 0.44) | 69.6% / 69.1% | 137 / 854 |
+| GSPO | 45.4% (+43/−32, p 0.25) | 52.1% (p 1.0) | 62.9% / 69.6% | **7** / 1,350 |
+
+- GSPO vs GRPO on TreeBench: no difference in either mode (p 0.82 thinking off, p 0.53 thinking on).
+- The objectives changed behaviour, not accuracy: GSPO (sequence-mean loss, ±4e-4 sequence clip, 13–29% of
+  sequences clipped) collapsed to letter-only answers (~5 tokens) within 20 steps; GRPO (token-mean loss,
+  0.2/0.28 clip, ~0.1% of tokens clipped) kept its visible reasoning (~85–137 tokens). Same TreeBench accuracy
+  with 20× fewer tokens for GSPO; GRPO is better on dev (69.6% vs 62.9%).
+- RL with thinking off shortened thinking when tested with thinking on (median 2,335 → 854 GRPO / 1,350 GSPO;
+  cut-off answers 10 → 0 / 2) at unchanged accuracy.
+- As with SFT, no RL arm improves TreeBench significantly, while dev rises.
+
 - Queued after it: `training/tool_sft_v1.sh` (arm B1, tool-call SFT): 27B tb3 agent with thinking off on the SFT
   pool with conversation dumps (`agent_options.dump_dir`), one example per assistant turn from correct
   conversations (`training/make_agent_sft.py`), LoRA SFT with thinking off, evaluation as the tb3 agent.
+
+**Tool-call SFT, run 1 (arm B1; finished 2026-11-27 01:22; GPU 4)**
+- Teacher: Qwen3.5-27B tb3 agent, thinking off, on the SFT pool: 68.8% correct (its no-tools thinking run: 62.2%).
+  2,029 correct conversations → 6,968 per-turn examples (3.4 turns each); ordering 153 conversations (vs 37 traces
+  in A2). First training attempt crashed at step 13: truncating long multi-image examples split a tool image;
+  `sft.py` now skips examples over `--max-len` (16,384) instead.
+- Training: LoRA r64, lr 1e-4, 2 epochs, 436 steps, 3.3 h, loss 0.33 → 0.14, thinking off.
+
+| Agent (tb3, six tools) | Trained with | TreeBench, tested off | TreeBench, tested on | Dev off / on |
+|---|---|---|---|---|
+| Base 4B agent | – | 51.6% | 54.1% (H100 re-run) | 63.3% / 62.4% |
+| B1 tool-call SFT | thinking off | **60.2%** (same mode, +72/−37, p 0.001) | 61.5% (cross-mode, +67/−37, p 0.004) | 71.4% / 72.5% |
+| 27B agent (teacher) | – | 63.2% (vs B1 p 0.18) | 64.2% (vs B1 p 0.27) | – |
+
+- First significant same-mode TreeBench gain of the study. Tool use now matches the teacher: 3.8 calls per question
+  (base 5.6, 27B 3.4), 0 made-up "answer" calls (base 28), 0 replies without an answer tag (base 18), 14 failed
+  calls (base 32). Perspective 35.3% → 55.3% (= 27B), OCR 72.1% → 86.8%, object retrieval 62.5% → 81.2%;
+  attributes 75.9% → 65.5%.
+- Carries over to thinking mode (+7.4) although trained only with thinking off; thinking length halves
+  (median 3,076 → 1,319 tokens).
+- Next: GRPO/GSPO on the agent from B1; B2 self-trajectory control; data v2.
