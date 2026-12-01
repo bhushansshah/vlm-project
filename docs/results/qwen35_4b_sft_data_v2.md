@@ -21,8 +21,9 @@ in `runs/` and can be recomputed with `analysis/sft_v2_compare.py` (tables in [s
 - **Traces written from the stored geometry fix the flip** (TreeBench perspective 16% → 42–47%, opposite side
   73% → 30–32%). On their own they are short, and the model learned to think in ~180 tokens on every question,
   which cost accuracy elsewhere. Mixed into the long 27B traces they kept the fix without the collapse.
-- In progress: training the base 4B on A2's *thinking-off* answers used as thinking traces
-  ([section 8](#8-step-6-in-progress-a2s-thinking-off-answers-as-thinking-traces)).
+- **A2's thinking-off answers used as thinking traces** (583 examples) left thinking-on accuracy unchanged
+  (51.1%) but raised thinking-off accuracy to 48.1% on TreeBench (p = 0.014) and 61.8% on v2 dev (p = 0.001),
+  although the arm contains thinking-on examples only ([section 8](#8-step-6-a2s-thinking-off-answers-as-thinking-traces)).
 
 ## Contents
 
@@ -33,7 +34,7 @@ in `runs/` and can be recomputed with `analysis/sft_v2_compare.py` (tables in [s
 5. [Step 3: why the trace arms did not help](#5-step-3-why-the-trace-arms-did-not-help)
 6. [Step 4: traces written from our own geometry](#6-step-4-traces-written-from-our-own-geometry)
 7. [Step 5: A2 traces + geometry perspective traces](#7-step-5-a2-traces--geometry-perspective-traces)
-8. [Step 6 (in progress): A2's thinking-off answers as thinking traces](#8-step-6-in-progress-a2s-thinking-off-answers-as-thinking-traces)
+8. [Step 6: A2's thinking-off answers as thinking traces](#8-step-6-a2s-thinking-off-answers-as-thinking-traces)
 9. [Full result tables](#9-full-result-tables)
 10. [Comparison with Tanvir's data v1 arms](#10-comparison-with-tanvirs-data-v1-arms)
 11. [Engineering notes](#11-engineering-notes)
@@ -287,11 +288,11 @@ By TreeBench category (thinking on):
 - Thinking off does not improve (44.2%); the arm contains thinking-on examples only.
 - One training seed. p = 0.017 makes chance unlikely, but a second seed would confirm it.
 
-## 8. Step 6 (in progress): A2's thinking-off answers as thinking traces
+## 8. Step 6: A2's thinking-off answers as thinking traces
 
-**Idea.** With thinking off, the fine-tuned A2 often writes short, committed visual
-reasoning in its visible answer ("Look at each option: … so the answer is B"), unlike the long, hedging
-thinking-on traces. Use those answers as the thinking:
+**Idea.** With thinking off, the fine-tuned A2 often writes short, committed visual reasoning in its visible
+answer ("Look at each option: … so the answer is B"), unlike the long, hedging thinking-on traces. Use those
+answers as the thinking:
 
 1. A2 answers all 2,570 SFT questions with thinking off (TreeBench thinking-off sampling, max 8,192 tokens).
 2. Keep answers that are correct, finished, at least 30 words (so bare letters are dropped) and at most 4,096
@@ -302,12 +303,28 @@ thinking-on traces. Use those answers as the thinking:
 Choices made: teacher A2; all 2,570 SFT questions (A2 trained on 1,463 of them, so some answers may be
 recalled rather than reasoned); no geometry perspective traces, to test the idea on its own.
 
-**Expected size.** On v2 dev, 50 of A2's 275 thinking-off answers pass the filter (124 wrong, 101 under 30
-words); median 186 words. That suggests roughly 450–700 SFT examples, fewer than the other arms.
+**Arm** (`training/data_v2/make_nothink_trace_arm.py`). Of A2's 2,570 thinking-off answers, 1,093 were wrong,
+891 had under 30 words, 3 were too long, and **583 were kept**: perspective 283, ordering 189, comparison 82,
+OCR 29. Median 191 words. Generation 1.3 h, training 1.4 h (loss 0.30 on average).
 
-**Status (1 December).** Generation (job 100109), arm build + training (100110) and both evaluations
-(100111–100112) are queued in a chain; they are waiting for a Quadro GPU, all 16 of which are held by other
-users' multi-day jobs.
+**Results:**
+
+| | TreeBench, thinking on | TreeBench, thinking off | v2 dev, thinking on | v2 dev, thinking off |
+|---|---|---|---|---|
+| Base | 51.4% | 42.5% | 66.5% | 52.0% |
+| A1 bare answers | — | 51.4% (p = 0.001) | — | 79.6% (p < 0.001) |
+| A2 27B traces | 52.8% (p = 0.53) | 44.0% (p = 0.52) | 66.9% (p = 1.0) | 54.9% (p = 0.22) |
+| A2 + geometry perspective | 57.5% (p = 0.017) | 44.2% (p = 0.49) | 72.7% (p = 0.03) | 54.2% (p = 0.48) |
+| **A2 thinking-off traces** | 51.1% (+35 / −36, p = 1.0) | **48.1%** (+52 / −29, **p = 0.014**) | 64.4% (p = 0.43) | **61.8%** (+45 / −18, **p = 0.001**) |
+
+- **Thinking on: no gain.** Median thinking dropped to 221 tokens, as with the other short-trace arm (G).
+  Perspective stays flipped (21%, opposite side 68%): the kept perspective answers are mostly MultihopSpatial (244 of 283),
+  and A2 itself has the flip.
+- **Thinking off: a significant gain**, although the arm has no thinking-off examples. Likely reason: the
+  model now writes visible reasoning more often when thinking is off. Short or letter-only answers fell from
+  84 of 405 (base) and 89 (A2) to 43. Its TreeBench gains are on attributes (38 → 59%), comparison (43 → 55%),
+  contact (37 → 49%) and OCR (65 → 71%); on v2 dev OCR rose from 32% to 80%.
+- It is still below A1 with thinking off (51.4% TreeBench, 79.6% dev), which trained on 1,463 bare answers.
 
 ## 9. Full result tables
 
@@ -325,6 +342,7 @@ gold answer.
 | G geometry traces | **47.9%** | +60 / −74 | 0.261 | 178 | 7 | 32% | 45% | 54% | 66% | 56% | 65% | 43% | 44% | 28% | 42% | 55% |
 | G+MHS | **48.1%** | +51 / −64 | 0.263 | 201 | 1 | 34% | 52% | 54% | 74% | 69% | 57% | 36% | 41% | 32% | 35% | 62% |
 | A2 + geometry perspective | **57.5%** | +63 / −38 | 0.017 | 1,180 | 1 | 30% | 52% | 54% | 76% | 75% | 74% | 50% | 61% | 35% | 47% | 79% |
+| A2 thinking-off traces | **51.1%** | +35 / −36 | 1.000 | 221 | 0 | 68% | 66% | 69% | 72% | 81% | 65% | 55% | 49% | 32% | 21% | 76% |
 
 #### TreeBench (405), thinking off
 
@@ -337,6 +355,7 @@ gold answer.
 | G geometry traces | **40.5%** | +63 / −71 | 0.546 | 0 | 82 | 27% | 55% | 54% | 43% | 75% | 52% | 41% | 37% | 19% | 32% | 59% |
 | G+MHS | **44.0%** | +52 / −46 | 0.614 | 0 | 44 | 46% | 41% | 54% | 54% | 81% | 61% | 45% | 41% | 33% | 26% | 59% |
 | A2 + geometry perspective | **44.2%** | +42 / −35 | 0.494 | 0 | 12 | 53% | 45% | 38% | 56% | 69% | 65% | 43% | 44% | 35% | 25% | 66% |
+| A2 thinking-off traces | **48.1%** | +52 / −29 | 0.014 | 0 | 1 | 74% | 59% | 54% | 71% | 69% | 65% | 55% | 49% | 33% | 18% | 66% |
 
 #### v2 dev (275), thinking on
 
@@ -348,6 +367,7 @@ gold answer.
 | G geometry traces | **58.5%** | +28 / −50 | 0.017 | 163 | 1 | 64% | 99% | 65% | 33% |
 | G+MHS | **72.4%** | +38 / −22 | 0.052 | 198 | 0 | 64% | 97% | 71% | 61% |
 | A2 + geometry perspective | **72.7%** | +36 / −19 | 0.030 | 1,334 | 1 | 68% | 99% | 69% | 61% |
+| A2 thinking-off traces | **64.4%** | +17 / −23 | 0.430 | 202 | 0 | 76% | 97% | 53% | 49% |
 
 #### v2 dev (275), thinking off
 
@@ -360,6 +380,7 @@ gold answer.
 | G geometry traces | **36.4%** | +21 / −64 | 0.000 | 0 | 129 | 0% | 97% | 12% | 20% |
 | G+MHS | **49.1%** | +29 / −37 | 0.389 | 0 | 46 | 24% | 90% | 41% | 35% |
 | A2 + geometry perspective | **54.2%** | +28 / −22 | 0.480 | 0 | 3 | 24% | 99% | 45% | 40% |
+| A2 thinking-off traces | **61.8%** | +45 / −18 | 0.001 | 0 | 5 | 80% | 90% | 51% | 47% |
 
 G's thinking-off rows are dominated by unparsed answers (see section 6), so they understate the model.
 
@@ -374,6 +395,7 @@ Same recipe, data v1, bf16 on the H100:
 | A2 27B traces | 51.6% | 52.8% | **48.6%** (p = 0.006) | 44.0% |
 | A3 4B self traces | 51.9% | 48.4% | 44.4% | 43.5% |
 | A2 + geometry perspective | — | **57.5%** | — | 44.2% |
+| A2 thinking-off traces | — | 51.1% | — | 48.1% |
 
 On v1 the best arm was A2 with thinking off. On v2, A1 is the best thinking-off arm and A2 has no effect; with
 geometry perspective traces added, A2 becomes the best thinking-on model.
@@ -441,7 +463,8 @@ geometry perspective traces added, A2 becomes the best thinking-on model.
 - Base: `train_v2__base-4b-{think,nothink}__dev`, `treebench__base-4b__think-fp16`,
   `treebench__vllm__Qwen_Qwen3.5-4B__default__nothink-fp16`.
 - Arms: `train_v2__sft-<arm>-{think,nothink}__dev` and `treebench__sft-<arm>__{think,nothink}-fp16` for
-  `<arm>` in `a1_bare, a2_teacher, a3_self, g_hard, g_hard_mhs, a2_geo_persp`.
+  `<arm>` in `a1_bare, a2_teacher, a3_self, g_hard, g_hard_mhs, a2_geo_persp, a2_nothink_traces`.
+- A2 thinking-off answers on the SFT questions: `train_v2__sft-a2_teacher-nothink__sft`.
 - 27B TreeBench runs (Tanvir's): `/home/marafat/vlm-project/runs/treebench__vllm__Qwen_Qwen3.5-27B__default__*`.
 
 **Data and checkpoints** (not in git): `/home/bhsshah/vlm-project/data/train_v2/` (questions, images),
