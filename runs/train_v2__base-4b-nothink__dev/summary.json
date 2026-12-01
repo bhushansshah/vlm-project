@@ -1,0 +1,120 @@
+{
+  "n_questions": 275,
+  "n_errors": 0,
+  "error_types": {},
+  "per_category": {
+    "Perception/OCR": {
+      "n": 25,
+      "errors": 0
+    },
+    "Reasoning/Comparison": {
+      "n": 70,
+      "errors": 0
+    },
+    "Reasoning/Ordering": {
+      "n": 51,
+      "errors": 0
+    },
+    "Reasoning/Perspective Transform": {
+      "n": 129,
+      "errors": 0
+    }
+  },
+  "finish_reasons": {
+    "stop": 275
+  },
+  "tokens": {
+    "input": 624617,
+    "output": 38403,
+    "reasoning": 0,
+    "cached": null
+  },
+  "cost": {
+    "usd": null,
+    "calls_with_cost": 0,
+    "calls": 275
+  },
+  "latency_s": {
+    "median": 7.964,
+    "p95": 159.841
+  },
+  "accuracy": {
+    "overall": {
+      "n": 275,
+      "correct": 143,
+      "acc": 52.0,
+      "ci95": [
+        46.1,
+        57.8
+      ]
+    },
+    "per_group": {
+      "Perception": {
+        "n": 25,
+        "correct": 8,
+        "acc": 32.0,
+        "ci95": [
+          17.2,
+          51.6
+        ]
+      },
+      "Reasoning": {
+        "n": 250,
+        "correct": 135,
+        "acc": 54.0,
+        "ci95": [
+          47.8,
+          60.1
+        ]
+      }
+    },
+    "per_category": {
+      "Perception/OCR": {
+        "n": 25,
+        "correct": 8,
+        "acc": 32.0,
+        "ci95": [
+          17.2,
+          51.6
+        ]
+      },
+      "Reasoning/Comparison": {
+        "n": 70,
+        "correct": 65,
+        "acc": 92.86,
+        "ci95": [
+          84.3,
+          96.9
+        ]
+      },
+      "Reasoning/Ordering": {
+        "n": 51,
+        "correct": 30,
+        "acc": 58.82,
+        "ci95": [
+          45.2,
+          71.2
+        ]
+      },
+      "Reasoning/Perspective Transform": {
+        "n": 129,
+        "correct": 40,
+        "acc": 31.01,
+        "ci95": [
+          23.7,
+          39.4
+        ]
+      }
+    }
+  },
+  "answer_letters": {
+    "A": 65,
+    "B": 56,
+    "C": 96,
+    "D": 56,
+    "G": 1,
+    "none": 1
+  },
+  "cut_off": 0,
+  "note": "Graded locally against TreeBench's public answers; `vlmbench report` works without a judge."
+}
