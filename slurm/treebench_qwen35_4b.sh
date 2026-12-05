@@ -16,6 +16,8 @@
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")/..}"
 mkdir -p logs
+# use this checkout's vlmbench (a worktree's .venv may be a link to another checkout's, whose src is older)
+export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
 
 VLLM_ENV="${VLLM_ENV:-$HOME/venvs/vllm-qwen35}"   # separate env: vLLM needs a newer torch than .venv (CUDA 13 build: H100 driver 580)
 DTYPE="${DTYPE:-auto}"                            # auto = bf16; float16 on Turing GPUs

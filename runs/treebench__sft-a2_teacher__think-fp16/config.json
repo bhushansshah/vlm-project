@@ -1,0 +1,54 @@
+{
+  "model": "vllm:/home/bhsshah/vlm-project/checkpoints/sft_v2/a2_teacher/merged",
+  "dataset": "treebench",
+  "model_options": {
+    "base_url": "http://localhost:18453/v1",
+    "timeout": 3600
+  },
+  "generation": {
+    "max_tokens": 25000,
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "seed": 0,
+    "stop": null,
+    "tools": null,
+    "extra": {
+      "top_k": 20,
+      "min_p": 0.0,
+      "presence_penalty": 1.5,
+      "repetition_penalty": 1.0,
+      "chat_template_kwargs": {
+        "enable_thinking": true
+      }
+    }
+  },
+  "prompt": "default",
+  "agent": null,
+  "agent_options": {},
+  "run_name": "treebench__sft-a2_teacher__think-fp16",
+  "tag": "think-fp16-t3600",
+  "output_dir": "runs",
+  "concurrency": 32,
+  "batch_size": 1,
+  "max_retries": 5,
+  "retry_errors": false,
+  "data_dir": null,
+  "categories": null,
+  "question_ids": null,
+  "filters": null,
+  "per_category": null,
+  "limit": null,
+  "sample_seed": null,
+  "backend": {
+    "provider": "vllm",
+    "model": "/home/bhsshah/vlm-project/checkpoints/sft_v2/a2_teacher/merged",
+    "options": {
+      "preset": "vllm",
+      "base_url": "http://localhost:18453/v1",
+      "image_detail": null,
+      "max_side": null,
+      "max_pixels": null
+    }
+  },
+  "updated_at": "2026-11-29T16:56:10.199156+00:00"
+}

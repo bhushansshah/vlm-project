@@ -1,0 +1,115 @@
+{
+  "n_questions": 275,
+  "n_errors": 0,
+  "error_types": {},
+  "per_category": {
+    "Perception/OCR": {
+      "n": 25,
+      "errors": 0
+    },
+    "Reasoning/Comparison": {
+      "n": 70,
+      "errors": 0
+    },
+    "Reasoning/Ordering": {
+      "n": 51,
+      "errors": 0
+    },
+    "Reasoning/Perspective Transform": {
+      "n": 129,
+      "errors": 0
+    }
+  },
+  "finish_reasons": {
+    "stop": 275
+  },
+  "tokens": {
+    "input": 624067,
+    "output": 550,
+    "reasoning": 275,
+    "cached": null
+  },
+  "cost": {
+    "usd": null,
+    "calls_with_cost": 0,
+    "calls": 275
+  },
+  "latency_s": {
+    "median": 47.934,
+    "p95": 62.598
+  },
+  "accuracy": {
+    "overall": {
+      "n": 275,
+      "correct": 0,
+      "acc": 0.0,
+      "ci95": [
+        0.0,
+        1.4
+      ]
+    },
+    "per_group": {
+      "Perception": {
+        "n": 25,
+        "correct": 0,
+        "acc": 0.0,
+        "ci95": [
+          0.0,
+          13.3
+        ]
+      },
+      "Reasoning": {
+        "n": 250,
+        "correct": 0,
+        "acc": 0.0,
+        "ci95": [
+          0.0,
+          1.5
+        ]
+      }
+    },
+    "per_category": {
+      "Perception/OCR": {
+        "n": 25,
+        "correct": 0,
+        "acc": 0.0,
+        "ci95": [
+          0.0,
+          13.3
+        ]
+      },
+      "Reasoning/Comparison": {
+        "n": 70,
+        "correct": 0,
+        "acc": 0.0,
+        "ci95": [
+          0.0,
+          5.2
+        ]
+      },
+      "Reasoning/Ordering": {
+        "n": 51,
+        "correct": 0,
+        "acc": 0.0,
+        "ci95": [
+          0.0,
+          7.0
+        ]
+      },
+      "Reasoning/Perspective Transform": {
+        "n": 129,
+        "correct": 0,
+        "acc": 0.0,
+        "ci95": [
+          0.0,
+          2.9
+        ]
+      }
+    }
+  },
+  "answer_letters": {
+    "none": 275
+  },
+  "cut_off": 0,
+  "note": "Graded locally against TreeBench's public answers; `vlmbench report` works without a judge."
+}
