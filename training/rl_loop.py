@@ -60,6 +60,8 @@ def main() -> None:
     ap.add_argument("--lr", type=float, default=1e-5)
     ap.add_argument("--rank", type=int, default=64)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--gen-prompts", type=int, default=1,
+                    help="prompts per generate call (left-padded batch); log-probs are always computed per prompt")
     args = ap.parse_args()
 
     from peft import LoraConfig, get_peft_model
@@ -91,6 +93,17 @@ def main() -> None:
         text = proc.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False, enable_thinking=args.thinking)
         return proc(text=[text], images=[Image.open(r["image"]).convert("RGB")], return_tensors="pt")
 
+    def chunks(T):
+        """Sample indices per forward pass: all G when replies are short (thinking off), fewer for long replies,
+        so the fp32 log-softmax over the 248K vocabulary stays under ~6 GB."""
+        n = max(1, min(args.G, 6144 // (T + 1)))
+        return [list(range(i, min(i + n, args.G))) for i in range(0, args.G, n)]
+
+    def seq_logps_all(enc, comp_ids, comp_mask):
+        """seq_logps over all G samples, chunked (no gradient use)."""
+        parts = [seq_logps(enc, comp_ids[idx], comp_mask[idx]) for idx in chunks(comp_ids.shape[1])]
+        return torch.cat(parts, 0)
+
     def seq_logps(enc, comp_ids, comp_mask):
         """Per-token log-probs of the completions (G x T) for one prompt's G samples."""
         G, T = comp_ids.shape
@@ -103,44 +116,72 @@ def main() -> None:
         logits = out.logits[:, :-1].float()  # predictions for the T completion tokens
         return torch.log_softmax(logits, -1).gather(2, comp_ids[..., None])[..., 0]
 
+    def encode_batch(rs):
+        texts = [proc.apply_chat_template([{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": r["default_prompt"]}]}],
+                                          add_generation_prompt=True, tokenize=False, enable_thinking=args.thinking) for r in rs]
+        side = proc.tokenizer.padding_side
+        proc.tokenizer.padding_side = "left"
+        try:
+            return proc(text=texts, images=[Image.open(r["image"]).convert("RGB") for r in rs], padding=True,
+                        return_tensors="pt")
+        finally:
+            proc.tokenizer.padding_side = side
+
+    def finish_group(r, enc, comp):
+        mask = torch.zeros_like(comp)
+        keep_seq = torch.zeros(args.G, dtype=torch.bool)
+        texts, rew = [], []
+        for i in range(args.G):
+            ends = [j for j, tok in enumerate(comp[i].tolist()) if tok in eos_ids]
+            if ends:
+                mask[i, : ends[0] + 1] = 1
+                keep_seq[i] = True
+                texts.append(proc.tokenizer.decode(comp[i, : ends[0]]))
+            else:  # truncated: no reward signal, masked out
+                texts.append(proc.tokenizer.decode(comp[i]))
+            c, f = reward(texts[-1], r["options"], r["answer"], args.thinking)
+            rew.append(c + f)
+        rew_t = torch.tensor(rew)
+        adv = (rew_t - rew_t.mean()) / (rew_t.std() + 1e-4)
+        mask[~keep_seq.cuda()] = 0
+        comp = comp[:, : int(mask.sum(1).max().item()) or 1]
+        mask = mask[:, : comp.shape[1]]
+        with torch.no_grad():
+            old = seq_logps_all(enc, comp, mask)
+        return {"enc": enc, "comp": comp, "mask": mask, "old": old, "adv": adv.cuda(),
+                "correct": float(sum(reward(tx, r["options"], r["answer"], args.thinking)[0] for tx in texts)) / args.G,
+                "len": float(mask.sum(1).float().mean()), "trunc": float((~keep_seq).float().mean())}
+
     step, cursor, t0 = 0, 0, time.time()
     rounds = math.ceil(args.steps / args.steps_per_round)
     for rnd in range(rounds):
         # ---- generate one round: steps_per_round x prompts_per_step prompts, G samples each
         model.eval()
         groups = []
+        batch_rows = []
         for _ in range(args.steps_per_round * args.prompts_per_step):
-            r = rows[cursor % len(rows)]
+            batch_rows.append(rows[cursor % len(rows)])
             cursor += 1
-            enc = {k: v.cuda() for k, v in encode(r).items()}
-            with torch.no_grad():
-                out = model.generate(**enc, do_sample=True, temperature=1.0, top_p=1.0, top_k=0,
-                                     max_new_tokens=args.max_new, num_return_sequences=args.G, use_cache=True,
-                                     pad_token_id=pad_id)
-            comp = out[:, enc["input_ids"].shape[1]:]
-            mask = torch.zeros_like(comp)
-            keep_seq = torch.zeros(args.G, dtype=torch.bool)
-            texts, rew = [], []
-            for i in range(args.G):
-                ends = [j for j, t in enumerate(comp[i].tolist()) if t in eos_ids]
-                if ends:
-                    mask[i, : ends[0] + 1] = 1
-                    keep_seq[i] = True
-                    texts.append(proc.tokenizer.decode(comp[i, : ends[0]]))
-                else:  # truncated: no reward signal, masked out
-                    texts.append(proc.tokenizer.decode(comp[i]))
-                c, f = reward(texts[-1], r["options"], r["answer"], args.thinking)
-                rew.append(c + f)
-            rew_t = torch.tensor(rew)
-            adv = (rew_t - rew_t.mean()) / (rew_t.std() + 1e-4)
-            mask[~keep_seq.cuda()] = 0
-            comp = comp[:, : int(mask.sum(1).max().item()) or 1]
-            mask = mask[:, : comp.shape[1]]
-            with torch.no_grad():
-                old = seq_logps(enc, comp, mask)
-            groups.append({"enc": enc, "comp": comp, "mask": mask, "old": old, "adv": adv.cuda(),
-                           "correct": float(sum(reward(t, r["options"], r["answer"], args.thinking)[0] for t in texts)) / args.G,
-                           "len": float(mask.sum(1).float().mean()), "trunc": float((~keep_seq).float().mean())})
+        for c0 in range(0, len(batch_rows), args.gen_prompts):
+            chunk_rows = batch_rows[c0:c0 + args.gen_prompts]
+            if len(chunk_rows) == 1:  # one prompt per generate call (the original path)
+                enc = {k: v.cuda() for k, v in encode(chunk_rows[0]).items()}
+                with torch.no_grad():
+                    out = model.generate(**enc, do_sample=True, temperature=1.0, top_p=1.0, top_k=0,
+                                         max_new_tokens=args.max_new, num_return_sequences=args.G, use_cache=True,
+                                         pad_token_id=pad_id)
+                pairs = [(chunk_rows[0], enc, out[:, enc["input_ids"].shape[1]:])]
+            else:  # several prompts in one left-padded batch; log-probs are still computed per prompt, unpadded
+                benc = {k: v.cuda() for k, v in encode_batch(chunk_rows).items()}
+                with torch.no_grad():
+                    out = model.generate(**benc, do_sample=True, temperature=1.0, top_p=1.0, top_k=0,
+                                         max_new_tokens=args.max_new, num_return_sequences=args.G, use_cache=True,
+                                         pad_token_id=pad_id)
+                comps = out[:, benc["input_ids"].shape[1]:]
+                pairs = [(r, {k: v.cuda() for k, v in encode(r).items()}, comps[i * args.G:(i + 1) * args.G])
+                         for i, r in enumerate(chunk_rows)]
+            for r, enc, comp in pairs:
+                groups.append(finish_group(r, enc, comp))
         # ---- R optimizer steps over the round (step 1 on-policy, the rest off-policy)
         model.train()
         for s in range(args.steps_per_round):
@@ -151,24 +192,26 @@ def main() -> None:
             for g in chunk:
                 if float(g["adv"].abs().sum()) == 0 or float(g["mask"].sum()) == 0:
                     continue  # all samples got the same reward: no signal
-                lp = seq_logps(g["enc"], g["comp"], g["mask"])
-                m = g["mask"].float()
-                A = g["adv"][:, None]
-                if args.algo == "grpo":
-                    ratio = torch.exp(lp - g["old"])
-                    surr = torch.minimum(ratio * A, torch.clamp(ratio, 1 - lo, 1 + hi) * A)
-                    loss = -(surr * m).sum() / n_tok
-                    clipped += float((((ratio < 1 - lo) | (ratio > 1 + hi)).float() * m).sum()) / n_tok
-                    ratio_dev += float(((ratio - 1).abs() * m).sum()) / n_tok
-                else:
-                    valid = m.sum(1) > 0
-                    log_s = ((lp - g["old"]) * m).sum(1) / m.sum(1).clamp(min=1)
-                    s_i = torch.exp(log_s)
-                    surr = torch.minimum(s_i * g["adv"], torch.clamp(s_i, 1 - lo, 1 + hi) * g["adv"])
-                    loss = -(surr * valid).sum() / n_seq
-                    clipped += float((((s_i < 1 - lo) | (s_i > 1 + hi)) & valid).float().sum()) / n_seq
-                    ratio_dev += float(((s_i - 1).abs() * valid).sum()) / n_seq
-                loss.backward()
+                for idx in chunks(g["comp"].shape[1]):  # backward per chunk: each sample sits in one chunk
+                    lp = seq_logps(g["enc"], g["comp"][idx], g["mask"][idx])
+                    m = g["mask"][idx].float()
+                    old_c, adv_c = g["old"][idx], g["adv"][idx]
+                    if args.algo == "grpo":
+                        A = adv_c[:, None]
+                        ratio = torch.exp(lp - old_c)
+                        surr = torch.minimum(ratio * A, torch.clamp(ratio, 1 - lo, 1 + hi) * A)
+                        loss = -(surr * m).sum() / n_tok
+                        clipped += float((((ratio < 1 - lo) | (ratio > 1 + hi)).float() * m).sum()) / n_tok
+                        ratio_dev += float(((ratio - 1).abs() * m).sum()) / n_tok
+                    else:
+                        valid = m.sum(1) > 0
+                        log_s = ((lp - old_c) * m).sum(1) / m.sum(1).clamp(min=1)
+                        s_i = torch.exp(log_s)
+                        surr = torch.minimum(s_i * adv_c, torch.clamp(s_i, 1 - lo, 1 + hi) * adv_c)
+                        loss = -(surr * valid).sum() / n_seq
+                        clipped += float((((s_i < 1 - lo) | (s_i > 1 + hi)) & valid).float().sum()) / n_seq
+                        ratio_dev += float(((s_i - 1).abs() * valid).sum()) / n_seq
+                    loss.backward()
                 used += 1
             gnorm = float(torch.nn.utils.clip_grad_norm_([p for p in model.parameters() if p.requires_grad], 1.0))
             opt.step()

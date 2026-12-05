@@ -179,11 +179,66 @@ How to work:
 <evidence>[{{"label": "woman in red", "box": {{"left": 410, "top": 520, "right": 470, "bottom": 600}}}}]</evidence>
    - Then the letter of the option you choose, and nothing else, inside <answer></answer>, e.g. <answer>B</answer>."""
 
+# tb3m: tb3 for a subset of its six tools (tool ablations). Only the lines that name a missing tool are rewritten,
+# so the model is never told to call a tool it does not have; with all six tools the text is exactly tb3.
+_TB3M_FACING_ORIENT = ("b. Find which way X faces. For a person, call orient on X's box. Then check its answer: in its "
+                       "picture, red is X's left side and blue is X's right side. If you can see X's face, X faces the camera. "
+                       "If you see the back of X's head, X faces away from the camera. If orient matches what you see, use its "
+                       "angle as the facing. If it does not match, use what you see: \"toward_camera\", \"away_from_camera\", "
+                       "\"image_left\" or \"image_right\". For a vehicle or animal, use the way its front points.")
+_TB3M_FACING_NO_ORIENT = ("b. Find which way X faces. If you can see X's face, X faces the camera. If you see the back of X's "
+                          "head, X faces away from the camera. Describe the facing as \"toward_camera\", \"away_from_camera\", "
+                          "\"image_left\" or \"image_right\". For a vehicle or animal, use the way its front points.")
+_TB3M_VIEW = ("c. Call viewpoint with X's box and that facing, and with Y's box. Use its answer. Its last line says where the "
+              "camera is from X's view. If that does not match the image, the facing is wrong: fix it and call viewpoint again.")
+_TB3M_NO_VIEW = ("c. Work out where Y is from X's own view, using that facing: a person facing the camera has their left on the "
+                 "image's right and their front toward the camera.")
+_TB3M_COUNT = ("call detect to find every instance (limit the region to the part of the scene the question means). Its boxes "
+               "are listed top to bottom, so put them in the order the question asks yourself (left to right = increasing "
+               "\"left\" value), and check its numbered image for missed or doubled instances before counting.")
+_TB3M_NO_COUNT = ("find every instance yourself (only in the part of the scene the question means), give each one a box, put "
+                  "them in the order the question asks (left to right = increasing \"left\" value), and check for missed or "
+                  "doubled instances before counting.")
+_TB3M_GEOM = ("   - Nearer to or farther from the camera: depth. Distance between two objects: distance. Both are rough "
+              "estimates from one picture: when one object is clearly in front of the other, trust what you see over the numbers.\n")
+_TB3M_ZOOM = "   - Small details (text, colour, material, the state of a small object): zoom in on it.\n"
+_TB3M_FIND = "If you cannot find it, zoom in or use detect instead of concluding it is missing."
+
+
+def tb3_masked(tools) -> str:
+    """The tb3 instructions for the given subset of TB3_TOOLS (see tb3m above)."""
+    have = set(tools)
+    text = INSTRUCTIONS["tb3"]
+    if "orient" not in have:
+        text = text.replace(_TB3M_FACING_ORIENT, _TB3M_FACING_NO_ORIENT)
+    if "viewpoint" not in have:
+        text = text.replace(_TB3M_VIEW, _TB3M_NO_VIEW)
+    if "detect" not in have:
+        text = text.replace(_TB3M_COUNT, _TB3M_NO_COUNT)
+    if {"depth", "distance"} - have:
+        geo = ({"depth": "Nearer to or farther from the camera: depth.", "distance": "Distance between two objects: distance."})
+        kept = [geo[k] for k in ("depth", "distance") if k in have]
+        if kept:
+            text = text.replace(_TB3M_GEOM, "   - " + " ".join(kept) + " It is a rough estimate from one picture: when one "
+                                "object is clearly in front of the other, trust what you see over the numbers.\n")
+        else:
+            text = text.replace(_TB3M_GEOM, "")
+    if "zoom" not in have:
+        text = text.replace(_TB3M_ZOOM, "   - Small details (text, colour, material, the state of a small object): look at "
+                                        "them closely.\n")
+    find = {(True, True): _TB3M_FIND,
+            (False, True): "If you cannot find it, use detect instead of concluding it is missing.",
+            (True, False): "If you cannot find it, zoom in instead of concluding it is missing.",
+            (False, False): "If you cannot find it, look again more carefully instead of concluding it is missing."}
+    text = text.replace(_TB3M_FIND, find[("zoom" in have, "detect" in have)])
+    return text
+
+
 # Tools each instruction version is written for (used when the run names no tools).
 V4_TOOLS = ("zoom", "grid", "detect", "count", "mark", "ocr", "depth", "distance")
 TB1_TOOLS = ("zoom", "grid", "enhance", "detect", "order", "depth", "distance", "colour", "orient", "viewpoint")
 TB3_TOOLS = ("zoom", "detect", "depth", "distance", "orient", "viewpoint")
-INSTRUCTION_TOOLS = {"v4": V4_TOOLS, "tb1": TB1_TOOLS, "tb2": TB1_TOOLS, "tb3": TB3_TOOLS}
+INSTRUCTION_TOOLS = {"v4": V4_TOOLS, "tb1": TB1_TOOLS, "tb2": TB1_TOOLS, "tb3": TB3_TOOLS, "tb3m": TB3_TOOLS}
 
 # Fragments of a model's own chat/tool-call template that some providers leak into the text
 # (e.g. "_calls> <ate", "essage|>"). Left in, the model sees them in its history and repeats them.
@@ -306,8 +361,8 @@ class ToolAgent(VLM):
                  native_tools: bool = True, instructions: str = "v1", protocol: str = "text",
                  verify: bool = False, verify_extra_calls: int = 2, instructions_in: str = "user",
                  dump_dir: str | None = None):
-        if instructions not in INSTRUCTIONS:
-            raise ValueError(f"Unknown instructions {instructions!r}. Available: {sorted(INSTRUCTIONS)}")
+        if instructions not in INSTRUCTIONS and instructions != "tb3m":
+            raise ValueError(f"Unknown instructions {instructions!r}. Available: {sorted(INSTRUCTIONS) + ['tb3m']}")
         if protocol not in ("text", "native"):
             raise ValueError(f"protocol must be 'text' or 'native', got {protocol!r}")
         if instructions_in not in ("user", "system"):
@@ -366,7 +421,8 @@ class ToolAgent(VLM):
         image = next(p for p in user.content if isinstance(p, ImagePart))
         question = [p for p in user.content if isinstance(p, TextPart)]
         w, h = ctx.size
-        intro = INSTRUCTIONS[self.instructions].format(width=w, height=h, tools=self._tool_list(),
+        template = tb3_masked(self.tools) if self.instructions == "tb3m" else INSTRUCTIONS[self.instructions]
+        intro = template.format(width=w, height=h, tools=self._tool_list(),
                                                        examples=self._examples(), max_steps=self.max_steps)
         system = [p for m in messages if m.role == "system" for p in m.content]
         if self.instructions_in == "system":
