@@ -1,0 +1,314 @@
+{
+ "n_common": 405,
+ "only_in_a": 0,
+ "only_in_b": 0,
+ "table": {
+  "All": {
+   "n": 405,
+   "a": 234,
+   "b": 260,
+   "both": 192,
+   "only_a": 42,
+   "only_b": 68,
+   "neither": 103,
+   "p_mcnemar": 0.0167
+  },
+  "Reasoning": {
+   "n": 256,
+   "a": 124,
+   "b": 139,
+   "both": 87,
+   "only_a": 37,
+   "only_b": 52,
+   "neither": 80,
+   "p_mcnemar": 0.1374
+  },
+  "Reasoning/Perspective Transform": {
+   "n": 85,
+   "a": 21,
+   "b": 50,
+   "both": 13,
+   "only_a": 8,
+   "only_b": 37,
+   "neither": 27,
+   "p_mcnemar": 0.0
+  },
+  "Reasoning/Ordering": {
+   "n": 57,
+   "a": 30,
+   "b": 21,
+   "both": 15,
+   "only_a": 15,
+   "only_b": 6,
+   "neither": 21,
+   "p_mcnemar": 0.0784
+  },
+  "Perception": {
+   "n": 149,
+   "a": 110,
+   "b": 121,
+   "both": 105,
+   "only_a": 5,
+   "only_b": 16,
+   "neither": 23,
+   "p_mcnemar": 0.0266
+  },
+  "Perception/OCR": {
+   "n": 68,
+   "a": 59,
+   "b": 59,
+   "both": 56,
+   "only_a": 3,
+   "only_b": 3,
+   "neither": 6,
+   "p_mcnemar": 1.0
+  },
+  "Reasoning/Contact and Occlusion": {
+   "n": 41,
+   "a": 25,
+   "b": 22,
+   "both": 20,
+   "only_a": 5,
+   "only_b": 2,
+   "neither": 14,
+   "p_mcnemar": 0.4531
+  },
+  "Reasoning/Spatial Containment": {
+   "n": 29,
+   "a": 25,
+   "b": 27,
+   "both": 25,
+   "only_a": 0,
+   "only_b": 2,
+   "neither": 2,
+   "p_mcnemar": 0.5
+  },
+  "Perception/Attributes": {
+   "n": 29,
+   "a": 17,
+   "b": 22,
+   "both": 16,
+   "only_a": 1,
+   "only_b": 6,
+   "neither": 6,
+   "p_mcnemar": 0.125
+  },
+  "Perception/Material": {
+   "n": 13,
+   "a": 8,
+   "b": 9,
+   "both": 8,
+   "only_a": 0,
+   "only_b": 1,
+   "neither": 4,
+   "p_mcnemar": 1.0
+  },
+  "Perception/Physical State": {
+   "n": 23,
+   "a": 14,
+   "b": 16,
+   "both": 13,
+   "only_a": 1,
+   "only_b": 3,
+   "neither": 6,
+   "p_mcnemar": 0.625
+  },
+  "Reasoning/Comparison": {
+   "n": 44,
+   "a": 23,
+   "b": 19,
+   "both": 14,
+   "only_a": 9,
+   "only_b": 5,
+   "neither": 16,
+   "p_mcnemar": 0.424
+  },
+  "Perception/Object Retrieval": {
+   "n": 16,
+   "a": 12,
+   "b": 15,
+   "both": 12,
+   "only_a": 0,
+   "only_b": 3,
+   "neither": 1,
+   "p_mcnemar": 0.25
+  }
+ },
+ "outcomes": {
+  "a": {
+   "wrong letter": 166,
+   "correct": 234,
+   "cut off": 5
+  },
+  "b": {
+   "correct": 260,
+   "wrong letter": 144,
+   "no letter": 1
+  }
+ },
+ "perspective": {
+  "a": {
+   "n": 74,
+   "accuracy": 20,
+   "front_back_ok": 51,
+   "left_right_ok": 26,
+   "if_left_right_mirrored": 31,
+   "combos": {
+    "front/back ok, left/right flipped": 31,
+    "front/back ok, left/right ok": 20,
+    "front/back flipped, left/right flipped": 17,
+    "front/back flipped, left/right ok": 6
+   },
+   "other_option_sets": 10
+  },
+  "b": {
+   "n": 75,
+   "accuracy": 46,
+   "front_back_ok": 63,
+   "left_right_ok": 54,
+   "if_left_right_mirrored": 17,
+   "combos": {
+    "front/back ok, left/right ok": 46,
+    "front/back ok, left/right flipped": 17,
+    "front/back flipped, left/right ok": 8,
+    "front/back flipped, left/right flipped": 4
+   },
+   "other_option_sets": 10
+  }
+ },
+ "grounding": {
+  "a": {
+   "perspective / correct": {
+    "n": 21,
+    "cites_boxes": 11,
+    "scored": 11,
+    "targets_found": 10,
+    "mean_best_iou": 0.823,
+    "median_reasoning_tokens": 4636,
+    "mean_waits": 11.6
+   },
+   "perspective / wrong": {
+    "n": 64,
+    "cites_boxes": 45,
+    "scored": 45,
+    "targets_found": 34,
+    "mean_best_iou": 0.717,
+    "median_reasoning_tokens": 4874.0,
+    "mean_waits": 13.1
+   },
+   "other / correct": {
+    "n": 213,
+    "cites_boxes": 99,
+    "scored": 99,
+    "targets_found": 73,
+    "mean_best_iou": 0.7,
+    "median_reasoning_tokens": 1205,
+    "mean_waits": 5.5
+   },
+   "other / wrong": {
+    "n": 107,
+    "cites_boxes": 66,
+    "scored": 66,
+    "targets_found": 43,
+    "mean_best_iou": 0.609,
+    "median_reasoning_tokens": 3545,
+    "mean_waits": 10.7
+   }
+  },
+  "b": {
+   "perspective / correct": {
+    "n": 50,
+    "cites_boxes": 0,
+    "scored": 0,
+    "targets_found": 0,
+    "mean_best_iou": null,
+    "median_reasoning_tokens": 989.0,
+    "mean_waits": 0
+   },
+   "perspective / wrong": {
+    "n": 35,
+    "cites_boxes": 0,
+    "scored": 0,
+    "targets_found": 0,
+    "mean_best_iou": null,
+    "median_reasoning_tokens": 858,
+    "mean_waits": 0
+   },
+   "other / correct": {
+    "n": 210,
+    "cites_boxes": 0,
+    "scored": 0,
+    "targets_found": 0,
+    "mean_best_iou": null,
+    "median_reasoning_tokens": 594.0,
+    "mean_waits": 0
+   },
+   "other / wrong": {
+    "n": 110,
+    "cites_boxes": 0,
+    "scored": 0,
+    "targets_found": 0,
+    "mean_best_iou": null,
+    "median_reasoning_tokens": 1140.5,
+    "mean_waits": 0
+   }
+  }
+ },
+ "lengths": {
+  "a": {
+   "correct": {
+    "n": 234,
+    "median_output_tokens": 1342.5,
+    "median_reasoning_tokens": 1338.5,
+    "median_latency_s": 34.914500000000004
+   },
+   "wrong": {
+    "n": 171,
+    "median_output_tokens": 3907,
+    "median_reasoning_tokens": 3809,
+    "median_latency_s": 120.505
+   }
+  },
+  "b": {
+   "correct": {
+    "n": 260,
+    "median_output_tokens": 969.5,
+    "median_reasoning_tokens": 694.5,
+    "median_latency_s": 34.7795
+   },
+   "wrong": {
+    "n": 145,
+    "median_output_tokens": 1466,
+    "median_reasoning_tokens": 1049,
+    "median_latency_s": 59.936
+   }
+  }
+ },
+ "distill_yield": {
+  "only_b_right": 68,
+  "per_category": {
+   "Reasoning/Perspective Transform": 37,
+   "Reasoning/Ordering": 6,
+   "Perception/Attributes": 6,
+   "Reasoning/Comparison": 5,
+   "Perception/OCR": 3,
+   "Perception/Physical State": 3,
+   "Perception/Object Retrieval": 3,
+   "Reasoning/Contact and Occlusion": 2,
+   "Reasoning/Spatial Containment": 2,
+   "Perception/Material": 1
+  }
+ },
+ "examples": [
+  {
+   "qid": "tb000",
+   "category": "Reasoning/Perspective Transform",
+   "question": "From the perspective of the building with the text \"Camara Municipal\", in which direction is the road sign with the text \"Titan\" to the entrance of the building?",
+   "answer": "C",
+   "pred_a": "D",
+   "pred_b": "C",
+   "thinking_tail_a": "t\" is an option.\n    *   In a grid based system (Top-Left, Top-Right, Bottom-Left, Bottom-Right), \"Front Left\" corresponds to Bottom-Left.\n    *   The sign is in the Bottom-Left quadrant relative to the building?\n    *   Building center ~ (300, 600).\n    *   Sign center ~ (200, 750).\n    *   Sign is Lower (higher y) and Left (lower x).\n    *   Lower = Front (in 3D projection).\n    *   Left = Left.\n    *   So \"Front Left\" is the correct 2D/3D correspondence.\n    *   So D is the technical answer.\n\n    *   One caveat: What if \"To the left\" is the intended answer because the sign is strictly to the left side of the building's footprint?\n    *   But it's clearly in front.\n    *   I'll go with D.\n",
+   "thinking_tail_b": ""
+  }
+ ]
+}

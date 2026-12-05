@@ -1,0 +1,54 @@
+{
+  "model": "vllm:/home/marafat/vlm-project/checkpoints/rl_gspo_a2/merged",
+  "dataset": "treebench",
+  "model_options": {
+    "base_url": "http://localhost:18436/v1",
+    "timeout": 3600
+  },
+  "generation": {
+    "max_tokens": 25000,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "seed": 0,
+    "stop": null,
+    "tools": null,
+    "extra": {
+      "top_k": 20,
+      "min_p": 0.0,
+      "presence_penalty": 1.5,
+      "repetition_penalty": 1.0,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    }
+  },
+  "prompt": "default",
+  "agent": null,
+  "agent_options": {},
+  "run_name": "treebench__rl-gspo-a2__nothink-h100",
+  "tag": "nothink-h100",
+  "output_dir": "runs",
+  "concurrency": 32,
+  "batch_size": 1,
+  "max_retries": 5,
+  "retry_errors": false,
+  "data_dir": null,
+  "categories": null,
+  "question_ids": null,
+  "filters": null,
+  "per_category": null,
+  "limit": null,
+  "sample_seed": null,
+  "backend": {
+    "provider": "vllm",
+    "model": "/home/marafat/vlm-project/checkpoints/rl_gspo_a2/merged",
+    "options": {
+      "preset": "vllm",
+      "base_url": "http://localhost:18436/v1",
+      "image_detail": null,
+      "max_side": null,
+      "max_pixels": null
+    }
+  },
+  "updated_at": "2026-11-28T12:18:00.035164+00:00"
+}

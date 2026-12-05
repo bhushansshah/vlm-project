@@ -1,0 +1,197 @@
+{
+  "n_questions": 405,
+  "n_errors": 0,
+  "error_types": {},
+  "per_category": {
+    "Perception/Attributes": {
+      "n": 29,
+      "errors": 0
+    },
+    "Perception/Material": {
+      "n": 13,
+      "errors": 0
+    },
+    "Perception/OCR": {
+      "n": 68,
+      "errors": 0
+    },
+    "Perception/Object Retrieval": {
+      "n": 16,
+      "errors": 0
+    },
+    "Perception/Physical State": {
+      "n": 23,
+      "errors": 0
+    },
+    "Reasoning/Comparison": {
+      "n": 44,
+      "errors": 0
+    },
+    "Reasoning/Contact and Occlusion": {
+      "n": 41,
+      "errors": 0
+    },
+    "Reasoning/Ordering": {
+      "n": 57,
+      "errors": 0
+    },
+    "Reasoning/Perspective Transform": {
+      "n": 85,
+      "errors": 0
+    },
+    "Reasoning/Spatial Containment": {
+      "n": 29,
+      "errors": 0
+    }
+  },
+  "finish_reasons": {
+    "stop": 405
+  },
+  "tokens": {
+    "input": 1379253,
+    "output": 126861,
+    "reasoning": 0,
+    "cached": null
+  },
+  "cost": {
+    "usd": null,
+    "calls_with_cost": 0,
+    "calls": 405
+  },
+  "latency_s": {
+    "median": 4.059,
+    "p95": 14.739
+  },
+  "accuracy": {
+    "overall": {
+      "n": 405,
+      "correct": 197,
+      "acc": 48.64,
+      "ci95": [
+        43.8,
+        53.5
+      ]
+    },
+    "per_group": {
+      "Perception": {
+        "n": 149,
+        "correct": 102,
+        "acc": 68.46,
+        "ci95": [
+          60.6,
+          75.4
+        ]
+      },
+      "Reasoning": {
+        "n": 256,
+        "correct": 95,
+        "acc": 37.11,
+        "ci95": [
+          31.4,
+          43.2
+        ]
+      }
+    },
+    "per_category": {
+      "Perception/Attributes": {
+        "n": 29,
+        "correct": 16,
+        "acc": 55.17,
+        "ci95": [
+          37.5,
+          71.6
+        ]
+      },
+      "Perception/Material": {
+        "n": 13,
+        "correct": 6,
+        "acc": 46.15,
+        "ci95": [
+          23.2,
+          70.9
+        ]
+      },
+      "Perception/OCR": {
+        "n": 68,
+        "correct": 52,
+        "acc": 76.47,
+        "ci95": [
+          65.1,
+          85.0
+        ]
+      },
+      "Perception/Object Retrieval": {
+        "n": 16,
+        "correct": 13,
+        "acc": 81.25,
+        "ci95": [
+          57.0,
+          93.4
+        ]
+      },
+      "Perception/Physical State": {
+        "n": 23,
+        "correct": 15,
+        "acc": 65.22,
+        "ci95": [
+          44.9,
+          81.2
+        ]
+      },
+      "Reasoning/Comparison": {
+        "n": 44,
+        "correct": 24,
+        "acc": 54.55,
+        "ci95": [
+          40.1,
+          68.3
+        ]
+      },
+      "Reasoning/Contact and Occlusion": {
+        "n": 41,
+        "correct": 18,
+        "acc": 43.9,
+        "ci95": [
+          29.9,
+          59.0
+        ]
+      },
+      "Reasoning/Ordering": {
+        "n": 57,
+        "correct": 17,
+        "acc": 29.82,
+        "ci95": [
+          19.5,
+          42.7
+        ]
+      },
+      "Reasoning/Perspective Transform": {
+        "n": 85,
+        "correct": 16,
+        "acc": 18.82,
+        "ci95": [
+          11.9,
+          28.4
+        ]
+      },
+      "Reasoning/Spatial Containment": {
+        "n": 29,
+        "correct": 20,
+        "acc": 68.97,
+        "ci95": [
+          50.8,
+          82.7
+        ]
+      }
+    }
+  },
+  "answer_letters": {
+    "A": 103,
+    "B": 119,
+    "C": 119,
+    "D": 63,
+    "E": 1
+  },
+  "cut_off": 0,
+  "note": "Graded locally against TreeBench's public answers; `vlmbench report` works without a judge."
+}

@@ -238,3 +238,6 @@ p = exact McNemar)**
 - Carries over to thinking mode (+7.4) although trained only with thinking off; thinking length halves
   (median 3,076 → 1,319 tokens).
 - Next: GRPO/GSPO on the agent from B1; B2 self-trajectory control; data v2.
+
+**Later runs (2026-11-28 to 12-03): RL from the SFT checkpoints A2 and B1 (thinking off and on), agent RL, and the
+tool ablations: see [the H100 results write-up](../results/treebench_h100_sft_rl_ablations.md).**

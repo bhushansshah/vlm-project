@@ -1,0 +1,87 @@
+{
+  "model": "vllm:/home/marafat/vlm-project/checkpoints/rl_agent_grpo_b1-think/merged",
+  "dataset": "treebench",
+  "model_options": {
+    "base_url": "http://localhost:18455/v1",
+    "timeout": 3600
+  },
+  "generation": {
+    "max_tokens": 32768,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "seed": 0,
+    "stop": null,
+    "tools": null,
+    "extra": {
+      "top_k": 20,
+      "min_p": 0.0,
+      "presence_penalty": 1.5,
+      "repetition_penalty": 1.0,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    }
+  },
+  "prompt": "default",
+  "agent": "tools",
+  "agent_options": {
+    "instructions": "tb3m",
+    "protocol": "native",
+    "instructions_in": "system",
+    "max_steps": 20,
+    "step_max_tokens": 32768,
+    "tools": [
+      "zoom",
+      "depth",
+      "distance",
+      "orient",
+      "viewpoint"
+    ]
+  },
+  "run_name": "treebench__abl-grpo_b1t-no_detect__nothink-h100",
+  "tag": "nothink-h100",
+  "output_dir": "runs",
+  "concurrency": 16,
+  "batch_size": 1,
+  "max_retries": 5,
+  "retry_errors": false,
+  "data_dir": null,
+  "categories": null,
+  "question_ids": null,
+  "filters": null,
+  "per_category": null,
+  "limit": null,
+  "sample_seed": null,
+  "backend": {
+    "provider": "agent:tools",
+    "inner": {
+      "provider": "vllm",
+      "model": "/home/marafat/vlm-project/checkpoints/rl_agent_grpo_b1-think/merged",
+      "options": {
+        "preset": "vllm",
+        "base_url": "http://localhost:18455/v1",
+        "image_detail": null,
+        "max_side": null,
+        "max_pixels": null
+      }
+    },
+    "options": {
+      "tools": [
+        "zoom",
+        "depth",
+        "distance",
+        "orient",
+        "viewpoint"
+      ],
+      "tool_options": {},
+      "max_steps": 20,
+      "step_max_tokens": 32768,
+      "keep_last_images": null,
+      "native_tools": true,
+      "instructions": "tb3m",
+      "protocol": "native",
+      "instructions_in": "system"
+    }
+  },
+  "updated_at": "2026-12-03T13:20:25.066190+00:00"
+}

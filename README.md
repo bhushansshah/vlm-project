@@ -11,6 +11,10 @@ Ollama), or in-process HF transformers.
 
 Background: [docs/PROPOSAL.md](docs/PROPOSAL.md) (project plan and timeline).
 
+**Where the project stands (TreeBench, Qwen3.5-4B and 27B):** [docs/results/treebench_h100_sft_rl_ablations.md](docs/results/treebench_h100_sft_rl_ablations.md)
+(replication on H100, SFT with and without tools, GRPO vs GSPO, tool ablations, and where every file and run is) and
+[docs/results/qwen35_4b_sft_data_v2.md](docs/results/qwen35_4b_sft_data_v2.md) (SFT on the SA-1B data v2). Read these first.
+
 ## Setup
 
 ```bash

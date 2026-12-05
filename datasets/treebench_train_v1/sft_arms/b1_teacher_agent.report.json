@@ -1,0 +1,17 @@
+{
+ "conversations": 2029,
+ "examples": 6968,
+ "skipped": {
+  "wrong or missing": 921
+ },
+ "per_category": {
+  "Reasoning/Perspective Transform": 524,
+  "Perception/OCR": 199,
+  "Reasoning/Spatial Containment": 217,
+  "Reasoning/Contact and Occlusion": 231,
+  "Reasoning/Comparison": 358,
+  "Perception/Object Retrieval": 136,
+  "Reasoning/Ordering": 153,
+  "Perception/Attributes": 211
+ }
+}

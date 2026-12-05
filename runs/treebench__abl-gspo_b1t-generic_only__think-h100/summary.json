@@ -1,0 +1,215 @@
+{
+  "n_questions": 405,
+  "n_errors": 0,
+  "error_types": {},
+  "per_category": {
+    "Perception/Attributes": {
+      "n": 29,
+      "errors": 0
+    },
+    "Perception/Material": {
+      "n": 13,
+      "errors": 0
+    },
+    "Perception/OCR": {
+      "n": 68,
+      "errors": 0
+    },
+    "Perception/Object Retrieval": {
+      "n": 16,
+      "errors": 0
+    },
+    "Perception/Physical State": {
+      "n": 23,
+      "errors": 0
+    },
+    "Reasoning/Comparison": {
+      "n": 44,
+      "errors": 0
+    },
+    "Reasoning/Contact and Occlusion": {
+      "n": 41,
+      "errors": 0
+    },
+    "Reasoning/Ordering": {
+      "n": 57,
+      "errors": 0
+    },
+    "Reasoning/Perspective Transform": {
+      "n": 85,
+      "errors": 0
+    },
+    "Reasoning/Spatial Containment": {
+      "n": 29,
+      "errors": 0
+    }
+  },
+  "finish_reasons": {
+    "stop": 405
+  },
+  "tokens": {
+    "input": 5459317,
+    "output": 912933,
+    "reasoning": 817680,
+    "cached": null
+  },
+  "cost": {
+    "usd": null,
+    "calls_with_cost": 0,
+    "calls": 405
+  },
+  "latency_s": {
+    "median": 12.014,
+    "p95": 47.869
+  },
+  "tool_use": {
+    "questions": 405,
+    "used_any_tool": 0.7111,
+    "mean_tool_calls": 1.41,
+    "calls_per_tool": {
+      "zoom": 430,
+      "detect": 141
+    },
+    "failed_calls_per_tool": {},
+    "no_answer_tag": 0
+  },
+  "evidence": {
+    "answers": 405,
+    "with_evidence": 397,
+    "mean_iou": 39.6,
+    "mean_iou_when_cited": 40.4,
+    "inspected_target_rate": 57.3
+  },
+  "accuracy": {
+    "overall": {
+      "n": 405,
+      "correct": 222,
+      "acc": 54.81,
+      "ci95": [
+        49.9,
+        59.6
+      ]
+    },
+    "per_group": {
+      "Perception": {
+        "n": 149,
+        "correct": 110,
+        "acc": 73.83,
+        "ci95": [
+          66.2,
+          80.2
+        ]
+      },
+      "Reasoning": {
+        "n": 256,
+        "correct": 112,
+        "acc": 43.75,
+        "ci95": [
+          37.8,
+          49.9
+        ]
+      }
+    },
+    "per_category": {
+      "Perception/Attributes": {
+        "n": 29,
+        "correct": 20,
+        "acc": 68.97,
+        "ci95": [
+          50.8,
+          82.7
+        ]
+      },
+      "Perception/Material": {
+        "n": 13,
+        "correct": 6,
+        "acc": 46.15,
+        "ci95": [
+          23.2,
+          70.9
+        ]
+      },
+      "Perception/OCR": {
+        "n": 68,
+        "correct": 54,
+        "acc": 79.41,
+        "ci95": [
+          68.4,
+          87.3
+        ]
+      },
+      "Perception/Object Retrieval": {
+        "n": 16,
+        "correct": 13,
+        "acc": 81.25,
+        "ci95": [
+          57.0,
+          93.4
+        ]
+      },
+      "Perception/Physical State": {
+        "n": 23,
+        "correct": 17,
+        "acc": 73.91,
+        "ci95": [
+          53.5,
+          87.5
+        ]
+      },
+      "Reasoning/Comparison": {
+        "n": 44,
+        "correct": 22,
+        "acc": 50.0,
+        "ci95": [
+          35.8,
+          64.2
+        ]
+      },
+      "Reasoning/Contact and Occlusion": {
+        "n": 41,
+        "correct": 21,
+        "acc": 51.22,
+        "ci95": [
+          36.5,
+          65.7
+        ]
+      },
+      "Reasoning/Ordering": {
+        "n": 57,
+        "correct": 18,
+        "acc": 31.58,
+        "ci95": [
+          21.0,
+          44.5
+        ]
+      },
+      "Reasoning/Perspective Transform": {
+        "n": 85,
+        "correct": 27,
+        "acc": 31.76,
+        "ci95": [
+          22.8,
+          42.3
+        ]
+      },
+      "Reasoning/Spatial Containment": {
+        "n": 29,
+        "correct": 24,
+        "acc": 82.76,
+        "ci95": [
+          65.5,
+          92.4
+        ]
+      }
+    }
+  },
+  "answer_letters": {
+    "A": 119,
+    "B": 133,
+    "C": 103,
+    "D": 49,
+    "E": 1
+  },
+  "cut_off": 0,
+  "note": "Graded locally against TreeBench's public answers; `vlmbench report` works without a judge."
+}

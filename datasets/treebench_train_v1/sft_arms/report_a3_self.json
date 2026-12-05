@@ -1,0 +1,18 @@
+{
+ "sft_pool": 2950,
+ "teacher_answered": 928,
+ "self_answered": 2950,
+ "a3_self": {
+  "n": 1592,
+  "per_category": {
+   "Reasoning/Perspective Transform": 335,
+   "Perception/OCR": 151,
+   "Reasoning/Spatial Containment": 204,
+   "Reasoning/Contact and Occlusion": 222,
+   "Reasoning/Comparison": 339,
+   "Perception/Object Retrieval": 132,
+   "Reasoning/Ordering": 41,
+   "Perception/Attributes": 168
+  }
+ }
+}

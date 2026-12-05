@@ -1,0 +1,77 @@
+{
+ "loaded": {
+  "train": 22941,
+  "dev": 1867
+ },
+ "treebench_lookalike_images_dropped_train": 4,
+ "treebench_lookalike_images_dropped_dev": 0,
+ "dev_dropped_shared_image": 3,
+ "image_overlap": {
+  "sft&rl": 0,
+  "sft&dev": 0,
+  "rl&dev": 0
+ },
+ "sizes": {
+  "sft": 2950,
+  "rl": 2941,
+  "dev": 447
+ },
+ "per_category": {
+  "sft": {
+   "Reasoning/Spatial Containment": 250,
+   "Perception/OCR": 300,
+   "Perception/Object Retrieval": 150,
+   "Reasoning/Comparison": 450,
+   "Reasoning/Ordering": 450,
+   "Perception/Attributes": 300,
+   "Reasoning/Contact and Occlusion": 250,
+   "Reasoning/Perspective Transform": 800
+  },
+  "rl": {
+   "Reasoning/Spatial Containment": 250,
+   "Reasoning/Contact and Occlusion": 241,
+   "Reasoning/Ordering": 450,
+   "Perception/OCR": 300,
+   "Reasoning/Comparison": 450,
+   "Perception/Attributes": 300,
+   "Reasoning/Perspective Transform": 800,
+   "Perception/Object Retrieval": 150
+  },
+  "dev": {
+   "Perception/OCR": 80,
+   "Reasoning/Comparison": 55,
+   "Reasoning/Ordering": 70,
+   "Reasoning/Perspective Transform": 97,
+   "Perception/Object Retrieval": 25,
+   "Reasoning/Contact and Occlusion": 50,
+   "Perception/Attributes": 35,
+   "Reasoning/Spatial Containment": 35
+  }
+ },
+ "answer_letters": {
+  "sft": {
+   "A": 821,
+   "B": 802,
+   "C": 686,
+   "F": 23,
+   "D": 594,
+   "E": 24
+  },
+  "rl": {
+   "B": 809,
+   "A": 806,
+   "C": 717,
+   "D": 584,
+   "F": 13,
+   "E": 12
+  },
+  "dev": {
+   "B": 124,
+   "A": 130,
+   "C": 104,
+   "D": 86,
+   "E": 2,
+   "F": 1
+  }
+ }
+}

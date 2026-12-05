@@ -1,0 +1,31 @@
+{
+ "sft_pool": 2950,
+ "teacher_answered": 2950,
+ "self_answered": 2950,
+ "a2_teacher": {
+  "n": 1688,
+  "per_category": {
+   "Reasoning/Perspective Transform": 376,
+   "Perception/OCR": 164,
+   "Reasoning/Spatial Containment": 219,
+   "Reasoning/Contact and Occlusion": 227,
+   "Reasoning/Comparison": 353,
+   "Perception/Object Retrieval": 135,
+   "Reasoning/Ordering": 37,
+   "Perception/Attributes": 177
+  }
+ },
+ "a1_bare": {
+  "n": 1688,
+  "per_category": {
+   "Reasoning/Perspective Transform": 376,
+   "Perception/OCR": 164,
+   "Reasoning/Spatial Containment": 219,
+   "Reasoning/Contact and Occlusion": 227,
+   "Reasoning/Comparison": 353,
+   "Perception/Object Retrieval": 135,
+   "Reasoning/Ordering": 37,
+   "Perception/Attributes": 177
+  }
+ }
+}
